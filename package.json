@@ -1,0 +1,19 @@
+{
+  "name": "touch-heroes-starlight-awakening",
+  "version": "1.0.0",
+  "description": "터치 히어로즈: 별빛 각성 - Android Capacitor App (MODOO STUDIO)",
+  "private": true,
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor-community/admob": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

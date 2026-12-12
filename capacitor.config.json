@@ -1,0 +1,12 @@
+{
+  "appId": "com.modoostudio.touchheroes",
+  "appName": "터치 히어로즈: 별빛 각성",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0b1020",
+    "allowMixedContent": false
+  }
+}

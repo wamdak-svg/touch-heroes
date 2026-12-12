@@ -1,0 +1,85 @@
+name: Build Android App (APK & AAB)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      admob_app_id:
+        description: 'Google AdMob App ID (테스트용 기본값 사용 가능)'
+        required: false
+        default: 'ca-app-pub-3940256099942544~3347511713'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & Add Android platform
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Inject AdMob App ID into AndroidManifest.xml
+        env:
+          ADMOB_APP_ID: ${{ github.event.inputs.admob_app_id || secrets.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
+        run: |
+          python3 - << 'PY'
+          import os
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          app_id = os.environ["ADMOB_APP_ID"]
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              txt = f.read()
+          meta = f'        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />
+    </application>'
+          if "com.google.android.gms.ads.APPLICATION_ID" not in txt:
+              txt = txt.replace("</application>", meta, 1)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(txt)
+          print("Injected AdMob App ID:", app_id)
+          PY
+
+      - name: Build Test APK (내 폰 설치 테스트용)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Build Signed Release AAB (Google Play 스토어 제출용)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          cd android
+          ./gradlew bundleRelease             -Pandroid.injected.signing.store.file=release.keystore             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD"             -Pandroid.injected.signing.key.alias="$KEY_ALIAS"             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: starlight-regressor-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Signed AAB Artifact (스토어 제출용)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: starlight-regressor-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
