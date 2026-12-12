@@ -44,8 +44,7 @@ jobs:
           app_id = os.environ["ADMOB_APP_ID"]
           with open(manifest_path, "r", encoding="utf-8") as f:
               txt = f.read()
-          meta = f'        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />
-    </application>'
+          meta = f'        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />\n    </application>'
           if "com.google.android.gms.ads.APPLICATION_ID" not in txt:
               txt = txt.replace("</application>", meta, 1)
               with open(manifest_path, "w", encoding="utf-8") as f:
@@ -74,12 +73,12 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: starlight-regressor-debug-apk
+          name: touch-heroes-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload Signed AAB Artifact (스토어 제출용)
         if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: starlight-regressor-release-aab
+          name: touch-heroes-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
