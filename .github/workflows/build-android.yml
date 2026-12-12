@@ -8,7 +8,7 @@ on:
       admob_app_id:
         description: 'Google AdMob App ID (테스트용 기본값 사용 가능)'
         required: false
-        default: 'ca-app-pub-3940256099942544~3347511713'
+        default: 'ca-app-pub-2061171755571118~6757307891'
 
 jobs:
   build-android:
@@ -36,7 +36,7 @@ jobs:
 
       - name: Inject AdMob App ID into AndroidManifest.xml
         env:
-          ADMOB_APP_ID: ${{ github.event.inputs.admob_app_id || secrets.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
+          ADMOB_APP_ID: ${{ github.event.inputs.admob_app_id || secrets.ADMOB_APP_ID || 'ca-app-pub-2061171755571118~6757307891' }}
         run: |
           python3 - << 'PY'
           import os

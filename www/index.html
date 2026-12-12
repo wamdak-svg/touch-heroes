@@ -5434,7 +5434,9 @@ window.__applySdkLanguage = (rawLang) => {
         );
       }
 
+      function isNativeCapAdMob(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob);}
       function startRewardedAdPlayback(title, desc, onReward) {
+        if(isNativeCapAdMob()){isAdPlaying=true;isAdLoading=true;openModal("📺 "+title,"<p>"+desc+"</p><div style=background:#090d18;padding:16px;text-align:center;color:#38bdf8>⏳ 광고를 불러오는 중...</div>",[]);(async()=>{try{const A=window.Capacitor.Plugins.AdMob;if(!window.__adm){await A.initialize({initializeForTesting:false});window.__adm=1;}await A.prepareRewardVideoAd({adId:"ca-app-pub-2061171755571118/7390239422",isTesting:false});const r=await A.showRewardVideoAd();isAdLoading=false;isAdPlaying=false;closeModal();if(r)onReward();else showToast("광고를 끝까지 시청해야 보상을 받을 수 있습니다.");}catch(e){isAdLoading=false;isAdPlaying=false;closeModal();showToast("광고를 불러오지 못했습니다.");}})();return;}
         if (typeof window.__isOnestoreRewardedSupported === 'function' && window.__isOnestoreRewardedSupported()) {
           isAdPlaying = true;
           isAdLoading = true;
